@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cespira — Analisi Integrale · Silvana Novillo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:     #0d1117;
+  --paper:   #f4f1eb;
+  --sage:    #3a6b52;
+  --sage-lt: #5a9470;
+  --accent:  #b8d4bc;
+  --teal:    #00e5c8;
+  --mist:    #e8ede9;
+  --rule:    rgba(58,107,82,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+
+/* ─── LOGO BADGE (dark bg) ─── */
+.logo-badge{
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  padding:1.2rem 3rem;gap:1.5rem;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.logo-badge img{height:40px}
+.logo-badge-sep{width:1px;height:2rem;background:rgba(255,255,255,.15)}
+.logo-badge-text{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;min-height:100vh;background:var(--ink);
+  display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 50%,rgba(58,107,82,.38) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 80% at 10% 80%,rgba(90,148,112,.15) 0%,transparent 60%),
+    url("https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1600&q=60") center/cover no-repeat;
+}
+.hero-overlay{position:absolute;inset:0;background:rgba(13,17,23,.75)}
+.hero-grain{
+  position:absolute;inset:0;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;
+}
+.hero-nav{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:2rem 4rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.hero-nav img{height:34px}
+.nav-right{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem}
+.nav-label{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.nav-author{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,.7)}
+
+.hero-body{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:4rem 4rem 3rem;max-width:860px;
+}
+.hero-eyebrow{
+  font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:2rem;
+  display:flex;align-items:center;gap:.75rem;
+}
+.hero-eyebrow::before{content:"";display:block;width:2.5rem;height:1px;background:var(--teal)}
+.hero-capolavoro{
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(5rem,11vw,10rem);font-weight:300;line-height:.9;
+  color:transparent;letter-spacing:.04em;
+  -webkit-text-stroke:1px rgba(255,255,255,.22);
+  display:block;margin-bottom:1.2rem;
+  user-select:none;
+}
+.hero-title{
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(2rem,4vw,3.6rem);font-weight:300;line-height:1.15;
+  color:#fff;letter-spacing:-.01em;
+  border-left:2px solid var(--teal);padding-left:1.2rem;
+}
+.hero-title em{font-style:italic;color:var(--accent)}
+.hero-sub{margin-top:2rem;max-width:540px;font-size:.92rem;color:rgba(255,255,255,.5);line-height:1.8}
+
+/* author ribbon */
+.author-ribbon{
+  position:relative;z-index:2;margin:0 4rem 0;
+  display:inline-flex;align-items:center;gap:1rem;
+  padding:.9rem 1.6rem;
+  background:rgba(0,229,200,.08);border:1px solid rgba(0,229,200,.25);border-radius:3px;
+  width:fit-content;
+}
+.author-ribbon .ar-label{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);opacity:.7}
+.author-ribbon .ar-name{font-family:"Cormorant Garamond",serif;font-size:1.15rem;color:#fff}
+
+.hero-foot{
+  position:relative;z-index:2;
+  padding:2.5rem 4rem;
+  display:flex;align-items:center;gap:3rem;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.stat-pill .num{font-family:"Cormorant Garamond",serif;font-size:2.6rem;font-weight:300;color:#fff;line-height:1}
+.stat-pill .num span{color:var(--teal);font-size:1.6rem}
+.stat-pill .lbl{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.38)}
+.stat-sep{width:1px;height:3rem;background:rgba(255,255,255,.12)}
+
+/* ─── GENERIC SECTION ─── */
+section{padding:6rem 4rem}
+.section-label{
+  font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:.75rem;
+}
+.section-label::before{content:"";display:block;width:1.5rem;height:1px;background:var(--sage)}
+h2{font-family:"Cormorant Garamond",serif;font-size:clamp(2rem,4vw,3.4rem);font-weight:300;line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+h2 em{font-style:italic;color:var(--sage)}
+p{margin-bottom:1rem;font-size:.94rem;color:#2c3430}
+hr.rule{border:none;border-top:1px solid var(--rule);margin:0 4rem}
+
+/* ─── INTRO ─── */
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+.intro-image{position:relative}
+.intro-image img{width:100%;border-radius:3px;display:block;box-shadow:0 24px 80px rgba(0,0,0,.12)}
+.intro-badge{
+  position:absolute;bottom:-1.5rem;right:-1.5rem;
+  background:var(--sage);color:#fff;
+  padding:1.2rem 1.6rem;border-radius:2px;
+  font-family:"Cormorant Garamond",serif;font-size:1.1rem;font-weight:300;line-height:1.3;
+  box-shadow:0 8px 32px rgba(58,107,82,.4);
+}
+.intro-badge strong{font-weight:600;font-size:1.6rem;display:block}
+
+/* ─── GALLERY STRIP ─── */
+.gallery-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  margin:0;padding:0;
+}
+.gallery-strip figure{position:relative;overflow:hidden;aspect-ratio:4/3}
+.gallery-strip figure img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.88) saturate(.9);transition:filter .4s,transform .5s}
+.gallery-strip figure:hover img{filter:brightness(1) saturate(1.1);transform:scale(1.03)}
+.gallery-strip figcaption{
+  position:absolute;bottom:0;left:0;right:0;padding:.9rem 1.2rem;
+  background:linear-gradient(transparent,rgba(13,17,23,.8));
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.75);
+}
+
+/* ─── DARK BAND ─── */
+.dark-band{background:var(--ink);color:#fff}
+.dark-band h2,.dark-band h3{color:#fff}
+.dark-band p{color:rgba(255,255,255,.6)}
+.dark-band .section-label{color:var(--teal)}
+.dark-band .section-label::before{background:var(--teal)}
+
+/* ─── TECH ─── */
+.tech-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:5rem;align-items:center;margin-top:3.5rem}
+.tech-image img{width:100%;border-radius:3px;filter:brightness(.88) contrast(1.05)}
+.tech-list{list-style:none;margin-top:2rem}
+.tech-list li{display:grid;grid-template-columns:3rem 1fr;gap:1rem;padding:1.5rem 0;border-bottom:1px solid rgba(255,255,255,.07);align-items:start}
+.tech-list li:last-child{border-bottom:none}
+.tech-num{font-family:"Cormorant Garamond",serif;font-size:1.4rem;color:var(--teal);font-weight:300;padding-top:.1rem}
+.tech-title{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-bottom:.35rem}
+.tech-desc{font-size:.86rem;color:rgba(255,255,255,.5);line-height:1.6}
+
+/* ─── CO2 ─── */
+.co2-section{background:var(--mist)}
+.co2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:3.5rem;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.co2-card{background:#fff;padding:2.5rem 2rem;transition:background .25s}
+.co2-card:hover{background:var(--sage)}
+.co2-card:hover *{color:#fff !important}
+.co2-pct{font-family:"Cormorant Garamond",serif;font-size:4rem;font-weight:300;line-height:1;color:var(--sage);margin-bottom:.5rem}
+.co2-label{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#888;margin-bottom:.8rem}
+.co2-desc{font-size:.84rem;color:#444;line-height:1.6;margin:0}
+
+/* ─── IMAGE + TEXT ─── */
+.img-text{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;margin-top:3rem}
+.img-text img{width:100%;border-radius:3px;display:block;box-shadow:0 16px 60px rgba(0,0,0,.15)}
+.img-text.reverse{direction:rtl}
+.img-text.reverse > *{direction:ltr}
+
+/* ─── TBL ─── */
+.tbl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3.5rem}
+.tbl-card{border:1px solid var(--rule);padding:2.5rem 2rem;border-radius:3px;position:relative;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.tbl-card:hover{border-color:var(--sage);box-shadow:0 8px 40px rgba(58,107,82,.12)}
+.tbl-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--sage)}
+.tbl-icon{width:3rem;height:3rem;border-radius:50%;background:var(--mist);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.5rem}
+.tbl-title{font-family:"Cormorant Garamond",serif;font-size:1.8rem;font-weight:300;margin-bottom:.75rem;color:var(--ink)}
+
+/* ─── ESG ─── */
+.esg-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;margin-top:3rem;align-items:start}
+.esg-priorities{list-style:none;margin-top:1.5rem}
+.esg-priorities li{display:flex;gap:1.5rem;padding:1.5rem 0;border-bottom:1px solid rgba(255,255,255,.07);align-items:flex-start}
+.esg-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:.55rem}
+.esg-item-title{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:#fff;margin-bottom:.3rem}
+.esg-item-desc{font-size:.84rem;color:rgba(255,255,255,.45);line-height:1.6}
+.esg-chart-area{background:rgba(255,255,255,.04);border-radius:4px;padding:2.5rem;border:1px solid rgba(255,255,255,.07)}
+.esg-chart-title{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:2rem}
+.scope-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.scope-label{width:5rem;font-size:.75rem;color:rgba(255,255,255,.5);flex-shrink:0}
+.scope-bar-wrap{flex:1;background:rgba(255,255,255,.06);border-radius:2px;height:6px;overflow:hidden}
+.scope-bar{height:100%;border-radius:2px;background:var(--teal);animation:growBar 1.4s cubic-bezier(.4,0,.2,1) forwards;transform-origin:left;transform:scaleX(0)}
+@keyframes growBar{to{transform:scaleX(1)}}
+.scope-pct{font-size:.75rem;color:rgba(255,255,255,.5);width:3.5rem;text-align:right;flex-shrink:0}
+
+/* ─── QUOTE ─── */
+.quote-section{background:var(--sage);padding:5rem 4rem;text-align:center}
+blockquote{font-family:"Cormorant Garamond",serif;font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:300;font-style:italic;color:#fff;max-width:780px;margin:0 auto;line-height:1.45}
+blockquote footer{margin-top:2rem;font-family:"DM Sans",sans-serif;font-style:normal;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+blockquote footer::before{content:"— "}
+
+/* ─── CONCLUSION ─── */
+.conclusion{display:grid;grid-template-columns:1.2fr 1fr;gap:6rem;align-items:center}
+.concl-image{position:relative}
+.concl-image img{width:100%;border-radius:3px;display:block}
+.concl-image::after{content:"";position:absolute;inset:1rem -1rem -1rem 1rem;border:1px solid var(--sage);border-radius:3px;z-index:-1}
+
+/* ─── AUTHOR CARD ─── */
+.author-section{background:var(--ink);padding:5rem 4rem}
+.author-card{
+  max-width:700px;margin:0 auto;text-align:center;
+  border:1px solid rgba(255,255,255,.1);border-radius:4px;
+  padding:3.5rem 3rem;position:relative;overflow:hidden;
+}
+.author-card::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(0,229,200,.08),transparent);
+}
+.author-avatar{
+  width:80px;height:80px;border-radius:50%;background:var(--sage);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Cormorant Garamond",serif;font-size:2rem;color:#fff;
+  margin:0 auto 1.5rem;border:2px solid rgba(0,229,200,.4);
+}
+.author-card-name{font-family:"Cormorant Garamond",serif;font-size:2.2rem;font-weight:300;color:#fff;margin-bottom:.5rem}
+.author-card-role{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:1.5rem}
+.author-card-bio{font-size:.9rem;color:rgba(255,255,255,.5);line-height:1.8;max-width:480px;margin:0 auto}
+
+/* ─── FOOTER ─── */
+.site-footer{background:#080c0a;padding:4rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+.footer-logo{display:flex;flex-direction:column;gap:.6rem}
+.footer-logo-wrap{background:var(--ink);padding:1rem 1.8rem;border-radius:3px;display:inline-flex;width:fit-content;border:1px solid rgba(255,255,255,.08)}
+.footer-logo-wrap img{height:32px}
+.footer-tagline{font-size:.82rem;color:rgba(255,255,255,.3);line-height:1.7;max-width:320px;margin-top:.6rem}
+.footer-meta{text-align:right}
+.footer-meta p{font-size:.75rem;color:rgba(255,255,255,.25);line-height:1.9;margin:0}
+.footer-meta a{color:rgba(255,255,255,.4);text-decoration:none}
+.footer-meta a:hover{color:var(--teal)}
+
+/* ─── FADE ─── */
+.fade-up{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.fade-up.visible{opacity:1;transform:none}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  section{padding:4rem 2rem}
+  hr.rule{margin:0 2rem}
+  .hero-nav,.hero-body,.hero-foot,.author-ribbon{padding-left:2rem;padding-right:2rem}
+  .hero-foot{flex-wrap:wrap;gap:2rem}
+  .intro,.tech-grid,.esg-grid,.conclusion,.img-text{grid-template-columns:1fr;gap:3rem}
+  .co2-grid,.tbl-grid,.gallery-strip{grid-template-columns:1fr}
+  .site-footer{grid-template-columns:1fr}
+  .footer-meta{text-align:left}
+  .intro-badge{right:1rem;bottom:-1rem}
+  .concl-image::after{display:none}
+  .logo-badge{padding:1rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGO BADGE with dark bg -->
+<div class="logo-badge">
+  <img src="data:image/webp;base64,UklGRlwHAABXRUJQVlA4TE8HAAAvs4AOEBWHgrZtmJQ/8LcBiIgJYFwmKE3qVzeRbMuKf9XN9i77jU94BVAoRDX1VZCSZMWhCABAwDnb7aLt5ms2fmA7YraNuGXbXra9ddubAGq3bRubnP//q/eHd99zb73p0d8yxu6MQtu2bdu2EVZs27Zts6ri5ARvxVYztt2O3jgCAgMAhJTZn425z3bNmG3brtm2bddl27Zt27YmIB1EUWfDtmlxyLSa27f/Y3sYnaKYpX3wRplZjWyfcHwWbPaJZYpu4NpEVnEE2CZCXwV9aTPPrP0S9Mls4Z82S8+MWw8z44w1XQZRNaOXFAmZioMEOP396jFl9COj3eW86NNmzbPe0mZNs7aaNv+mqOTuQAZTJKIW3af2QhKMgZsAyJBDGKowihlMoAahEABkHDCgigiUoRM9qEcqbMGUBJSwQDKq0VsyCZFQBKpNaUUsEuABLgbFDJCDFviSgAJNJDz0d8lD8AGSBSBIww+FaEcPGpEGOzACIgFUMIT/MP5QckHE6sdw52FsnRtxwWV49zCW4bJ9BKBgUNfDeEEFeCwGKnKRwOf4xsd55/mdEgLx4PQqUIXAgHzcexhLsAdcBOgw5nZ8wcsCaAQVuv1r4FlgWOh2nIDLBFGseiRKgRnSX5GPdLzTIqBhwYPdQcxeQyZ+3Y4jqJlglvdomIe+v8WjcbgxBA+PRoAF4R7/LYQDghXaSG8wDGDYoyr28HhkGF71hHAIgPRiT3jxRAYNj4evAcWe9D6G4HplMRUzgww+PeXfQGQ/e8rnGAhw4ElRSfbCYkEgy9PmIUvCvvCCfyncgkgSWEZ5WtQRiLlxJbYfwRqu8hmwZGh340o8jgr5jxlrPXgCPKH+D6yRts7d4ROAs1tH5Q2+ywUk1A6PLL1zkVF5v6pYOvMEN+ZHWbxSUj/Mhg75AySA2WuvifvACSvusCJ9PbgS2RABIXAARgieAxsyEB1AsDikMOgPsFPwGsLGqwc3BD2UNlwV8IdYQsO3Eee07Sd49274+AflDaUNHlz5+uaNS8B/A6ZDDk5ppAdLZTzK/8t4CseBlsWi++zPOmwvaRIrkRGOIxnynONppPiDkwIO+YC5sqivwmD2INoaij+Jm8Aa6ZDASJlngDUDNs5vUfg6tmi1JACspkX9yIsrWesuMsI/cGeBXHWzjMgN7C3j49hnfnxj5+VKiTmG6wsMbW8jhRsl7c02mfgxzq+TeQc26pSCmCUj0HHKesncBT+sze0MlwemOOI8BkMZP3d6VVtJzzFHQb+oUxlyZO+JM+LnFsC7sj7pdOXjNm1lh5SwDUq52WlhhWGQc0yul/Ti88yblL5hexAX5CSwR+g7dlPG8S9UVlZWLn7Dln/DtJW9rsiGi8i32GVQSPIf8/2R/uOx/SRVoNyDE5S5Q8DdD6kcYNjo9JyyGEiwTRkIcFrT9uxeJgAMyjFCK8ltYRuTID7g7t3PQf/Anzw8uCf5HzMGd38f2oGHWW3FNryNYD3jP7anbZjMJWxA1Au282YUVCyMxIGFLpM7+u4gL7PyqJ6DCXYAmx1PkGkzokpZjvhXSRCXrIeMkBxr8tltM6ozNEVtLCSYV7KHbGgmPj/qMvY7uzIJXFN1lH3XPY98PuQHZcxiNS6NgZbTT7KknN0Qs34KQwPrlWRWmhHHK/7FA14JeDWLQy/mIFaaJR3ZLTEQcjaHOThS9BzM6v4ayreETpmS9kNM4HZT3YhPnX+aJdWYb44oCbwXuDCmnyShhQ0GzfYji2rfWbsIJqcos18C6Uv2tMkbmADCJru+VpboBLalwnSMB/QS85tsC+/LqM58dltZV0/4n0x8eaLpGHanzdsYGp7jvI2y5R7mr+xjOMYNywL+9RGhCgB+Q4b2ZT7tg9DcQ096ZXuyfe70iyyb2JcRXnd3UgvurZ13b5s1l+7BPH/7g6QaRtwiFAX8pEYn7n587/sq93X358juAfefDnj5jcmzRl52v3vLfmT93e59aoKtLAPYDzl/K8b9s+MOKDr1Ww8/qqxRt4A73o584YDad7s1Jx3YJ2A/keiAkPn99Qb3/CE/fPllybfOcwfGxR6kLFJ5KGFO0sZpKZ5juixJP1PsHBVQy72yquylglHF0QnuCeimBD/dSL74LMEwmV7CVNzflyqrpDvjsPeJRQ3/jrsupM/jnhbvFXeQbE2//zDmsU6KuoeAm/2aQGfErJzxB8E5kc4db/v6ZlkfR4dt5SUKf/OmrfAGReygj68wdQWvrENYTQJB1iiF9jnV9MrlKiffBgSEzT/k2OBevRW7z/QR55HC7V4dKnOL27vuQqbVPeNBxXwp7VWvbj7jpEdGXy775FK4vf322wfUIbseM+ftt5t+d1QS6avzR5xHfr/nC+ng0rfffrvynpCkifPXfjNobZ2JSrn+RYgfBf1/es9Qwp7DX/6g2+6rZbVIAvWy/Y7afUyZtsnri3ff3GpWRZmq7BFVzdtO8TJ7t+rq02lH53I5L6qSAQA=" alt="Cespira Logo">
+  <div class="logo-badge-sep"></div>
+  <span class="logo-badge-text">Decarbonizing Heavy Transport · Without Compromise</span>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grain"></div>
+
+  <nav class="hero-nav">
+    <img src="data:image/webp;base64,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" alt="Cespira">
+    <div class="nav-right">
+      <span class="nav-label">Analisi Integrale Socio-Ambientale &amp; Strategica</span>
+      <span class="nav-author">Silvana Novillo</span>
+    </div>
+  </nav>
+
+  <div class="hero-body">
+    <div class="hero-eyebrow">Innovazione &amp; Sostenibilità nel Trasporto Pesante</div>
+    <span class="hero-capolavoro">Capolavoro</span>
+    <h1 class="hero-title">
+      Cespira e la <em>Rivoluzione</em><br>
+      dell&rsquo;Idrogeno nel<br>Trasporto Pesante
+    </h1>
+    <p class="hero-sub">Come la tecnologia HPDI sta trasformando il trasporto merci da principale fonte di inquinamento a modello di efficienza a zero emissioni.</p>
+  </div>
+
+  <div class="author-ribbon fade-up">
+    <span class="ar-label">Presentazione a cura di</span>
+    <span class="ar-name">Silvana Novillo</span>
+  </div>
+
+  <div class="hero-foot">
+    <div class="stat-pill">
+      <div class="num">99<span>%</span></div>
+      <div class="lbl">Riduzione CO₂ con Idrogeno</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-pill">
+      <div class="num">8k<span>+</span></div>
+      <div class="lbl">Camion LNG in Operazione</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-pill">
+      <div class="num">700</div>
+      <div class="lbl">Bar — Alta Pressione HPDI</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-pill">
+      <div class="num">5<span>%</span></div>
+      <div class="lbl">Diesel come Pilota</div>
+    </div>
+  </div>
+</header>
+
+<!-- GALLERY STRIP -->
+<div class="gallery-strip">
+  <figure>
+    <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=800&q=75" alt="Trasporto pesante su autostrada" loading="lazy">
+    <figcaption>Trasporto Pesante su Strada</figcaption>
+  </figure>
+  <figure>
+    <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&q=75" alt="Energie rinnovabili" loading="lazy">
+    <figcaption>Energie Rinnovabili &amp; Green</figcaption>
+  </figure>
+  <figure>
+    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=75" alt="Industria sostenibile" loading="lazy">
+    <figcaption>Industria Sostenibile</figcaption>
+  </figure>
+</div>
+
+<!-- INTRO -->
+<section>
+  <div class="intro fade-up">
+    <div class="intro-image">
+      <img src="https://cespira.com/wp-content/uploads/2024/09/start-modul-1-1024x1024.jpg" alt="Cespira — Trasporto Pesante">
+      <div class="intro-badge">
+        <strong>Joint Venture</strong>
+        Volvo Group<br>× Westport Fuel Systems
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Chi siamo</div>
+      <h2>Un&rsquo;<em>eccellenza</em> nel settore dell&rsquo;automotive pesante</h2>
+      <p style="margin-top:1.5rem">Cespira nasce come joint venture strategica tra Volvo Group e Westport Fuel Systems, raccogliendo l'eredità tecnologica di HPDI. L'azienda si posiziona come fornitore tecnologico "chiavi in mano" per i produttori di veicoli pesanti, agendo da catalizzatore della transizione energetica nel settore Heavy Duty.</p>
+      <p>La sua <strong>missione</strong>: accelerare la decarbonizzazione del trasporto pesante attraverso soluzioni pratiche, scalabili e immediatamente applicabili senza sacrificare la redditività o le prestazioni operative.</p>
+      <p>La sua <strong>vision</strong>: diventare il leader mondiale e lo standard di riferimento per i sistemi di iniezione ad alta pressione per carburanti alternativi, creando un futuro in cui il trasporto a lungo raggio operi a impatto ambientale nullo.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- TECHNOLOGY -->
+<section class="dark-band">
+  <div class="section-label fade-up">La Tecnologia</div>
+  <h2 class="fade-up" style="max-width:600px">Il <em>cuore</em> dell&rsquo;innovazione: Sistema HPDI</h2>
+  <div class="tech-grid">
+    <div class="fade-up">
+      <p style="color:rgba(255,255,255,.55)">Il sistema <strong style="color:#fff">High Pressure Direct Injection (HPDI)</strong> permette di mantenere l'efficienza del ciclo diesel utilizzando carburanti sostenibili. Attraverso l'ecosistema "Tank-to-Tip" gestisce componenti critici come pompe criogeniche e iniettori a "doppio ago".</p>
+      <ul class="tech-list">
+        <li>
+          <span class="tech-num">01</span>
+          <div>
+            <div class="tech-title">Combustione a Idrogeno Pulita</div>
+            <p class="tech-desc">H₂ + O₂ atmosferico = vapore acqueo (H₂O). Nessuna CO₂, nessun particolato. Riduzione emissioni fino al 99%.</p>
+          </div>
+        </li>
+        <li>
+          <span class="tech-num">02</span>
+          <div>
+            <div class="tech-title">Scintilla Liquida al Diesel</div>
+            <p class="tech-desc">Solo il 5% di diesel come innesco garantisce la massima efficienza del ciclo termodinamico — mantenendo la potenza diesel.</p>
+          </div>
+        </li>
+        <li>
+          <span class="tech-num">03</span>
+          <div>
+            <div class="tech-title">Economia Circolare</div>
+            <p class="tech-desc">I motori diesel esistenti vengono trasformati anziché sostituiti. Salva posti di lavoro e riduce i rifiuti industriali.</p>
+          </div>
+        </li>
+        <li>
+          <span class="tech-num">04</span>
+          <div>
+            <div class="tech-title">Multi-Combustibile</div>
+            <p class="tech-desc">Compatibile con Idrogeno, Bio-GNL, Gas Naturale — flessibilità per ogni esigenza operativa e geografica.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="fade-up">
+      <img src="https://cespira.com/wp-content/uploads/2024/09/hpdi-lng-system-2-1024x600.jpg" alt="Sistema HPDI H2" style="width:100%;border-radius:3px">
+    </div>
+  </div>
+</section>
+
+<!-- CO2 STATS -->
+<section class="co2-section">
+  <div class="section-label fade-up">Impatto Ambientale</div>
+  <h2 class="fade-up">Numeri che parlano per il <em>Pianeta</em></h2>
+  <div class="co2-grid fade-up">
+    <div class="co2-card">
+      <div class="co2-pct">97–99%</div>
+      <div class="co2-label">Riduzione CO₂ Tank-to-Wheel</div>
+      <p class="co2-desc">Con idrogeno verde, il sistema HPDI abbatte le emissioni di carbonio quasi a zero rispetto al diesel tradizionale.</p>
+    </div>
+    <div class="co2-card">
+      <div class="co2-pct">5%</div>
+      <div class="co2-label">Diesel come Pilota</div>
+      <p class="co2-desc">Solo una minima quantità di diesel è necessaria come "scintilla liquida" per innescare la combustione dell'idrogeno.</p>
+    </div>
+    <div class="co2-card">
+      <div class="co2-pct">21%</div>
+      <div class="co2-label">Riduzione CO₂ Bio-LBM TTW</div>
+      <p class="co2-desc">Anche con Gas Naturale Liquefatto da biomasse, il sistema offre significative riduzioni delle emissioni.</p>
+    </div>
+  </div>
+  <p style="font-size:.78rem;text-align:center;color:#999;margin-top:1.5rem;padding-top:.5rem">Fonte: Cespira HPDI H2 CO₂ Emissions Analysis · TTW = Tank To Wheel</p>
+</section>
+
+<hr class="rule">
+
+<!-- CLEAN ENERGY IMAGE + TEXT -->
+<section>
+  <div class="section-label fade-up">Sostenibilità in Azione</div>
+  <h2 class="fade-up">Oltre l&rsquo;apparenza:<br><em>No al Greenwashing</em></h2>
+  <div class="img-text fade-up" style="margin-top:3rem">
+    <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=900&q=75" alt="Energia pulita e rinnovabile" loading="lazy">
+    <div>
+      <p>In passato, molte aziende facevano finta di essere "verdi" solo per farsi pubblicità. In Cespira, la sostenibilità è nei dati concreti: i sistemi per l'idrogeno riducono le emissioni quasi a zero e rispettano le severissime normative europee.</p>
+      <p>Invece di demolire i vecchi motori diesel per costruirne di nuovi elettrici (che richiedono metalli rari da estrarre in condizioni devastanti), Cespira li trasforma. Un modello di <strong>economia circolare autentica</strong>.</p>
+      <p>Il Codice Etico aziendale assicura che ogni componente sia testato per proteggere chi guida e chi lavora — sicurezza e sostenibilità come valori inscindibili.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- TRIPLE BOTTOM LINE -->
+<section>
+  <div class="section-label fade-up">Framework ESG</div>
+  <h2 class="fade-up">Sostenibilità Integrata:<br><em>Triple Bottom Line</em></h2>
+  <div class="tbl-grid fade-up">
+    <div class="tbl-card">
+      <div class="tbl-icon">💰</div>
+      <div class="tbl-title">Profit</div>
+      <p>TCO competitivo che salvaguarda gli investimenti degli OEM. L'adattabilità del sistema riduce il costo di conversione dell'intera flotta.</p>
+      <p style="font-size:.82rem;color:var(--sage);font-weight:500">→ Reinvestimento in R&amp;D per innovazione continua</p>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-icon">👥</div>
+      <div class="tbl-title">People</div>
+      <p>Formazione per gestire tecnologie ad alta pressione (700 bar) in totale sicurezza. Il Codice Etico protegge conducenti e operai.</p>
+      <p style="font-size:.82rem;color:var(--sage);font-weight:500">→ Protezione e crescita dei posti di lavoro esistenti</p>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-icon">🌍</div>
+      <div class="tbl-title">Planet</div>
+      <p>Riduzione CO₂ del 97–99%. Nessuna estrazione di terre rare. Aria più pulita: riduzione NOx e particolato nelle aree urbane.</p>
+      <p style="font-size:.82rem;color:var(--sage);font-weight:500">→ Zero emissioni reali, non solo sulla carta</p>
+    </div>
+  </div>
+</section>
+
+<!-- ESG INTEGRATION -->
+<section class="dark-band">
+  <div class="section-label fade-up">Stato dell&rsquo;Arte</div>
+  <h2 class="fade-up" style="max-width:520px">Integrazione <em>ESG</em> nella Strategia Operativa</h2>
+  <div class="esg-grid fade-up">
+    <div>
+      <p style="color:rgba(255,255,255,.55)">Come evidenziato dalla responsabile della sostenibilità Valerie, Cespira sta integrando i criteri ESG nella strategia operativa quotidiana. Il CEO Carlos Gonzales guida il cambiamento con una leadership top-down appassionata che fa della sostenibilità il pilastro dell'identità aziendale.</p>
+      <ul class="esg-priorities">
+        <li>
+          <div class="esg-dot"></div>
+          <div>
+            <div class="esg-item-title">Monitoraggio Impronta di Carbonio</div>
+            <p class="esg-item-desc">Analisi rigorosa delle emissioni Scope 1 (produzione), Scope 2 e Scope 3 (catena di fornitura e utilizzo prodotti).</p>
+          </div>
+        </li>
+        <li>
+          <div class="esg-dot"></div>
+          <div>
+            <div class="esg-item-title">Definizione Metriche ESG</div>
+            <p class="esg-item-desc">Sviluppo di KPI specifici per i prossimi 12–24 mesi per allinearsi ai futuri standard di rendicontazione europei.</p>
+          </div>
+        </li>
+        <li>
+          <div class="esg-dot"></div>
+          <div>
+            <div class="esg-item-title">Strumenti Informatici Avanzati</div>
+            <p class="esg-item-desc">Implementazione di sistemi digitali per tracciamento dati e trasparenza del reporting richiesto da partner e autorità.</p>
+          </div>
+        </li>
+        <li>
+          <div class="esg-dot"></div>
+          <div>
+            <div class="esg-item-title">Miglioramento Continuo</div>
+            <p class="esg-item-desc">Sincronizzazione obiettivi ambientali con riduzione dei costi operativi — sostenibilità come driver competitivo reale.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="esg-chart-area">
+      <div class="esg-chart-title">Priorità ESG — Roadmap 24 mesi</div>
+      <div class="scope-row">
+        <span class="scope-label">Scope 1</span>
+        <div class="scope-bar-wrap"><div class="scope-bar" style="width:85%;animation-delay:.1s"></div></div>
+        <span class="scope-pct">Priorità Alta</span>
+      </div>
+      <div class="scope-row">
+        <span class="scope-label">Scope 2</span>
+        <div class="scope-bar-wrap"><div class="scope-bar" style="width:65%;animation-delay:.3s"></div></div>
+        <span class="scope-pct">In sviluppo</span>
+      </div>
+      <div class="scope-row">
+        <span class="scope-label">Scope 3</span>
+        <div class="scope-bar-wrap"><div class="scope-bar" style="width:45%;animation-delay:.5s"></div></div>
+        <span class="scope-pct">Pianificato</span>
+      </div>
+      <div style="margin-top:2.5rem;border-top:1px solid rgba(255,255,255,.07);padding-top:2rem">
+        <div class="esg-chart-title" style="margin-bottom:1.5rem">Bilancio a Valore Aggiunto</div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:.8rem;color:rgba(255,255,255,.5)">👷 Lavoratori — Salari &amp; Welfare</span>
+            <span style="font-size:.8rem;color:var(--teal);font-weight:500">~40%</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:.8rem;color:rgba(255,255,255,.5)">🏛 Stato &amp; Comunità</span>
+            <span style="font-size:.8rem;color:var(--teal);font-weight:500">~25%</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:.8rem;color:rgba(255,255,255,.5)">🔬 R&amp;D — Innovazione</span>
+            <span style="font-size:.8rem;color:var(--teal);font-weight:500">~35%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <blockquote>
+    "Vedere ogni giorno come la tecnologia HPDI possa ridurre le emissioni di CO₂ fino al 99% con l'idrogeno mi rende orgogliosa del contributo che stiamo dando."
+    <footer>Silvana Novillo — Senior Analyst, Cespira</footer>
+  </blockquote>
+</div>
+
+<!-- CONCLUSION -->
+<section>
+  <div class="conclusion fade-up">
+    <div class="concl-image">
+      <img src="https://cespira.com/wp-content/uploads/2024/09/start-modul-2-1024x1024.jpg" alt="Cespira — Futuro del Trasporto">
+    </div>
+    <div>
+      <div class="section-label">Conclusione</div>
+      <h2>La Sostenibilità come<br><em>Driver Competitivo</em></h2>
+      <p style="margin-top:1.5rem">Cespira rappresenta la sintesi perfetta del passaggio dalla teoria alla pratica ESG. Agendo come un ponte tecnologico, dimostra che la protezione del pianeta e la redditività economica non sono in conflitto — sono le due facce della stessa medaglia competitiva.</p>
+      <p>Il successo futuro sarà misurato non solo dai volumi di vendita, ma dalla sua capacità di <strong>abbattere le tonnellate di CO₂</strong> immesse in atmosfera, consolidando la posizione di leader tecnologico nella nuova era dell'energia pulita.</p>
+      <div style="margin-top:2.5rem;display:flex;gap:1.5rem;flex-wrap:wrap">
+        <div style="padding:.6rem 1.2rem;border:1px solid var(--sage);border-radius:2rem;font-size:.78rem;color:var(--sage)">🚛 Trasporto su Strada</div>
+        <div style="padding:.6rem 1.2rem;border:1px solid var(--sage);border-radius:2rem;font-size:.78rem;color:var(--sage)">🚢 Settore Marittimo</div>
+        <div style="padding:.6rem 1.2rem;border:1px solid var(--sage);border-radius:2rem;font-size:.78rem;color:var(--sage)">⛏ Mining &amp; Industria</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADDITIONAL PHOTO SECTION -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 4rem 4rem">
+  <div style="position:relative;overflow:hidden;border-radius:3px">
+    <img src="https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=900&q=75" alt="Camion su autostrada" loading="lazy" style="width:100%;height:320px;object-fit:cover;display:block;filter:brightness(.85)">
+    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(13,17,23,.7) 0%,transparent 50%);display:flex;align-items:flex-end;padding:1.5rem">
+      <span style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)">Flotte del Futuro</span>
+    </div>
+  </div>
+  <div style="position:relative;overflow:hidden;border-radius:3px">
+    <img src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=900&q=75" alt="Ambiente e natura" loading="lazy" style="width:100%;height:320px;object-fit:cover;display:block;filter:brightness(.85)">
+    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(13,17,23,.7) 0%,transparent 50%);display:flex;align-items:flex-end;padding:1.5rem">
+      <span style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)">Un Pianeta da Preservare</span>
+    </div>
+  </div>
+</div>
+
+<!-- AUTHOR CARD -->
+<section class="author-section">
+  <div class="section-label fade-up" style="color:var(--teal);justify-content:center">
+    <div style="width:1.5rem;height:1px;background:var(--teal)"></div>
+    Autrice della Presentazione
+  </div>
+  <div class="author-card fade-up">
+    <div class="author-avatar">SN</div>
+    <div class="author-card-name">Silvana Novillo</div>
+    <div class="author-card-role">Analisi Integrale Socio-Ambientale &amp; Strategica · Cespira</div>
+    <p class="author-card-bio">"Ho scelto di analizzare Cespira non solo come caso di studio accademico, ma perché è l'azienda in cui lavoro e dove ho potuto osservare da vicino come l'innovazione tecnologica si sposi con la sostenibilità. Far parte di questa architettura morale per la mobilità mondiale è una sfida che accolgo con tutta la mia energia."</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-logo">
+    <div class="footer-logo-wrap">
+      <img src="data:image/webp;base64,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" alt="Cespira">
+    </div>
+    <p class="footer-tagline">Committed to decarbonizing heavy transport.<br>Without compromise.<br><br>Hulda Lindgrens Gata 4 · Västra Frölunda, Sweden<br>Vancouver, British Columbia, Canada</p>
+  </div>
+  <div class="footer-meta">
+    <p>Analisi Integrale Socio-Ambientale e Strategica</p>
+    <p>Presentazione a cura di <strong style="color:rgba(255,255,255,.45)">Silvana Novillo</strong></p>
+    <p style="margin-top:.4rem"><a href="https://cespira.com" target="_blank">cespira.com</a></p>
+    <p style="margin-top:2rem;color:rgba(255,255,255,.12)">Documento elaborato a fini accademici e professionali.<br>Immagini e marchi © Cespira — tutti i diritti riservati.<br>Foto generali © Unsplash</p>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add("visible"), i * 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
+
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll(".scope-bar").forEach(b => { b.style.animationPlayState = "running"; });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll(".esg-chart-area").forEach(el => {
+  el.querySelectorAll(".scope-bar").forEach(b => { b.style.animationPlayState = "paused"; });
+  barObserver.observe(el);
+});
+</script>
+</body>
+</html>
